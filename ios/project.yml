@@ -32,6 +32,8 @@ targets:
         product: TetherCore
       - package: Perception
         product: Perception
+      # The Dynamic Island / Lock Screen Live Activity, embedded in PlugIns.
+      - target: TetherWidgets
     configFiles:
       Debug: Config/Tether.xcconfig
       Release: Config/Tether.xcconfig
@@ -50,6 +52,38 @@ targets:
         TETHER_ENTITLEMENTS: ""
         TETHER_COMM_NOTIFICATIONS: "NO"
         CODE_SIGN_ENTITLEMENTS: $(TETHER_ENTITLEMENTS)
+  # The widget extension: the Live Activity that shows the Android phone's signal and battery in the Dynamic Island and
+  # on the Lock Screen (TetherWidgets/). It needs no entitlement, so it also signs with a free Apple account; Xcode
+  # registers its own application id, "<bundle id>.widgets", on the first signed build. Tether/Widgets/PhoneStatus.swift
+  # is shared with the app, and so are the app's strings: the Live Activity shows the same words in the same languages.
+  TetherWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TetherWidgets
+      - path: Tether/Widgets
+      # As folder references: XcodeGen gives a localized file to one target only, a folder to each.
+      - path: Tether/Resources/en.lproj
+        type: folder
+      - path: Tether/Resources/fa.lproj
+        type: folder
+      - path: Tether/Resources/tr.lproj
+        type: folder
+    configFiles:
+      Debug: Config/Tether.xcconfig
+      Release: Config/Tether.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TETHER_BUNDLE_ID).widgets
+        INFOPLIST_FILE: TetherWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        # An extension has no UIApplication: the compiler refuses it here.
+        APPLICATION_EXTENSION_API_ONLY: YES
+        # Live Activities with the ActivityContent API (iOS 16.1 brought them, 16.2 the API the app uses).
+        IPHONEOS_DEPLOYMENT_TARGET: "16.2"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   TetherTests:
     type: bundle.unit-test
     platform: iOS

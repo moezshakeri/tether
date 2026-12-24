@@ -25,6 +25,14 @@ A free Apple ID signs apps for 7 days. Refresh it in your sideloading tool befor
 kept. A paid developer account (building it yourself, [BUILD.md](BUILD.md)) signs for a year; TrollStore does not
 expire.
 
+### Do calls and texts arrive when the app is not open?
+
+Yes, as long as the app is left in the background: iOS wakes it for the Android phone over Bluetooth, calls ring
+through the iPhone's own call screen on the lock screen, texts appear as notifications, and the Dynamic Island keeps
+showing the Android phone's signal and battery. Two things stop it: swiping the app away in the app switcher (iOS
+never restarts an app for Bluetooth then: open it once more), and a battery saver on the Android phone stopping
+Tether there. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#after-closing-the-app).
+
 ### Does it work Android to Android?
 
 Yes. Install `Tether-Client-….apk` on the second Android phone (Android 10+) and pair it with the SIM phone's QR

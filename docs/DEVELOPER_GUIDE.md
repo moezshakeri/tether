@@ -188,6 +188,10 @@ connected client, so the others follow live. The iPhone keeps a snapshot for ins
   woken by PushKit (which Tether does not use), and an app that declares it without PushKit can be ended by iOS in
   the background instead of waiting suspended for Bluetooth. A user should leave the app in the background: iOS does
   not restart an app that was swiped away for Bluetooth.
+- **iPhone, Dynamic Island**: a Live Activity (ActivityKit, drawn by the widget extension `ios/TetherWidgets`) shows
+  the Android phone's signal and battery in the Dynamic Island and on the Lock Screen. The app starts it from the
+  foreground, updates it from the foreground or a background wake-up, and replaces it before iOS drops it after
+  eight hours ([`IslandPolicy`](#12-where-to-change-what)).
 
 ### The protocol in brief
 
@@ -220,7 +224,7 @@ tether/
 ├── jitpack.yml                builds only the JVM library for JitPack
 ├── .gitattributes · .gitignore
 ├── android/                   the Gradle project (JDK 17): five modules
-├── ios/                       the iPhone app, its tests, and the TetherCore package
+├── ios/                       the iPhone app, its widget extension (Dynamic Island), its tests, and the TetherCore package
 ├── protocol/                  PROTOCOL.md, vectors.json, features.json, fixtures/
 ├── tools/                     build, test, debug and release scripts
 ├── examples/                  kotlin-jvm/, swift/Loopback/, swift/MacCentral/
@@ -309,7 +313,7 @@ out (`PreciseCallState`); they are never packaged.
 
 | Path | What |
 | --- | --- |
-| `project.yml` | The XcodeGen spec. Generate the project with `cd ios && xcodegen generate`. Targets `Tether`, `TetherTests`, `TetherUITests`; schemes `Tether` and `TetherUI`; packages TetherCore (local path) and swift-perception. Holds `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`, written by `tools/release.sh` |
+| `project.yml` | The XcodeGen spec. Generate the project with `cd ios && xcodegen generate`. Targets `Tether`, `TetherWidgets` (the widget extension, embedded), `TetherTests`, `TetherUITests`; schemes `Tether` and `TetherUI`; packages TetherCore (local path) and swift-perception. Holds `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`, written by `tools/release.sh` |
 | `Tether.xcodeproj/` | The generated project, committed; `tools/release.sh` updates its version numbers without XcodeGen. Regenerate it after changing `project.yml` |
 | `Config/Tether.xcconfig` | Shared build settings; includes the git-ignored `Local.xcconfig` and maps it to `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` |
 | `Config/Local.xcconfig.example` | Template of your team id, bundle id and display name |
@@ -318,12 +322,21 @@ out (`PreciseCallState`); they are never packaged.
 
 | Folder | Files | What |
 | --- | --- | --- |
-| `App/` | `TetherApp.swift`, `Signing.swift`, `CallIntents.swift`, `Notifications.swift`, `Microphone.swift`, `ProblemReportBuilder.swift`, `DemoData.swift` | The app entry and `Router` (navigation from a notification or a `tether://dial` link), the signature's days left, the "Call with Tether" App Intent for Shortcuts and Siri, notifications, the microphone permission and silence check, the problem report builder, and the demo data the Simulator and the UI tests run on |
+| `App/` | `TetherApp.swift`, `Signing.swift`, `CallIntents.swift`, `Notifications.swift`, `Microphone.swift`, `ProblemReportBuilder.swift`, `DemoData.swift`, `IslandPolicy.swift`, `IslandStatus.swift` | The app entry and `Router` (navigation from a notification or a `tether://dial` link), the signature's days left, the "Call with Tether" App Intent for Shortcuts and Siri, notifications, the microphone permission and silence check, the problem report builder, and the demo data the Simulator and the UI tests run on |
 | `Model/` | `AppModel.swift`, `Stores.swift`, `CallSim.swift`, `TextSim.swift`, `ContactsMirror.swift`, `ContactImport.swift`, `Reactions.swift`, `Compat.swift` | `AppModel`, the app's state and the glue between the link, CallKit, audio and the UI; the Keychain identity store, the snapshot store and the link journal; the SIM choice for calls and texts; the Android phone's contacts copied into the iPhone's Contacts, and the iPhone's contacts imported to the phone; SMS reactions; stand-ins for iOS 17 API on iOS 16 |
 | `Calls/` | `CallController.swift` | Maps the phone's calls onto CallKit and drives the in-app call screen |
 | `Audio/` | `CallAudio.swift` | Two-way call audio: microphone through voice processing to Opus and the link; the link through Opus, the playout buffer and the speaker; the local ringback |
 | `Views/` | `RootView.swift`, `PhoneViews.swift`, `ContactsViews.swift`, `MessagesViews.swift`, `LinkViews.swift`, `InCallView.swift`, `RichText.swift`, `UssdSheet.swift`, `ContactImportView.swift`, `TextSimViews.swift`, `CallSimViews.swift` | The five tabs and their screens, the call screen, links and one-time codes in texts, the carrier-code sheet |
-| `Resources/` | `Info.plist`, `Tether.entitlements`, `Assets.xcassets`, `en.lproj/`, `fa.lproj/`, `tr.lproj/` | URL scheme `tether`, background modes, usage strings; the paid-account entitlements; the icon, the CallKit icon and the accent colour; strings in three languages (English is the development language: the key is the English text) |
+| `Widgets/` | `PhoneStatus.swift` | What the Dynamic Island and the Lock Screen show of the Android phone (`PhoneStatus`, and its `ActivityAttributes`); compiled into the app and into the widget extension |
+| `Resources/` | `Info.plist`, `Tether.entitlements`, `Assets.xcassets`, `en.lproj/`, `fa.lproj/`, `tr.lproj/` | URL scheme `tether`, background modes, Live Activities, usage strings; the paid-account entitlements; the icon, the CallKit icon and the accent colour; strings in three languages (English is the development language: the key is the English text) |
+
+**`TetherWidgets/`, the widget extension** (deployment target iOS 16.2, embedded in the app as `PlugIns/TetherWidgets.appex`;
+bundle id `<bundle id>.widgets`; no entitlement, so it also signs with a free Apple account): `TetherWidgetsBundle.swift`,
+`PhoneStatusLiveActivity.swift`, `Info.plist` and `Assets.xcassets/` (the accent colour, copied for this target). It
+draws the app's one Live Activity, the Android phone's status in the Dynamic Island (compact: an antenna per SIM and
+the battery percentage; touch and hold: every SIM's bars, name and network) and as a card on the Lock Screen. The app
+starts, updates and ends it (`App/IslandStatus.swift`); the data it shows is `Tether/Widgets/PhoneStatus.swift`, which
+belongs to both targets, and so do the app's `*.lproj` string tables (the same words in the same languages).
 
 **`TetherCore/`, the Swift package**: `Package.swift` (a local package for the app: platforms iOS 16 and macOS 14,
 executables `tether-vectors` and `tether-central`), `test.sh`, and:
@@ -345,8 +358,9 @@ executables `tether-vectors` and `tether-central`), `test.sh`, and:
 The **root `Package.swift`** builds the same `ios/TetherCore/Sources` as the published SDK (Swift 5.9, with
 swift-crypto on platforms without CryptoKit).
 
-**Tests**: `TetherTests/` (21 files: the app's unit tests, with `Fixtures/snapshot-v1.json`, saved data written by a
-released app that must keep loading) and `TetherUITests/` (8 files: the real screens in the Simulator).
+**Tests**: `TetherTests/` (22 files: the app's unit tests, with `Fixtures/snapshot-v1.json`, saved data written by a
+released app that must keep loading, and the Dynamic Island's rules in `IslandStatusTests.swift`) and `TetherUITests/`
+(8 files: the real screens in the Simulator).
 `TetherCore/Tests/TetherCoreTests/` (36 files) holds the package's tests and its copy of `vectors.json`.
 
 ### protocol/
@@ -532,8 +546,10 @@ xcrun simctl launch booted <your bundle id> -TetherDemo -TetherDemoMessages
 ```
 
 Other screens open with `-TetherDemoThread`, `-TetherDemoContacts`, `-TetherDemoRecents`, `-TetherDemoCall`,
-`-TetherDemoDialing`, `-TetherDemoNotify`, `-TetherDemoVPN` and `-TetherDemoPair`; `-TetherDemoLinked` makes the screens
-act as if the Android phone were linked, and `-TetherDemoSearching` opens the Link tab while it searches. In Xcode:
+`-TetherDemoDialing`, `-TetherDemoNotify`, `-TetherDemoVPN`, `-TetherDemoPair` and `-TetherDemoLink` (the Link tab); `-TetherDemoLinked` makes the screens
+act as if the Android phone were linked, `-TetherDemoSearching` opens the Link tab while it searches, and
+`-TetherDemoIsland` starts a real Live Activity with the demo figures (send the app to the background to see it in the
+Dynamic Island of an iPhone 14 Pro or later Simulator). In Xcode:
 scheme `Tether` › Run › Arguments Passed On Launch.
 
 ### Pair the phones
@@ -574,7 +590,7 @@ tools/test-all.sh --no-ui    # without the iPhone UI tests
 | --- | --- | --- |
 | Protocol contract: every message body read by both implementations, old and unknown variants accepted | `protocol/fixtures/`, `android/core/src/test`, `TetherCore/Tests/.../ContractTests.swift` | `./gradlew :core:testDebugUnitTest`, `swift test --filter Contract` |
 | TetherCore: handshake and record layer including tampering and replay, shared vectors, playout invariants, text parsing, reconnect back-off | `ios/TetherCore/Tests` | `cd ios/TetherCore && ./test.sh`, or `swift test` at the root |
-| iPhone app: saved data from released apps keeps loading, every incoming message updates the model, links never dial without a tap | `ios/TetherTests` | `xcodebuild test -project Tether.xcodeproj -scheme Tether -destination 'id=<simulator>' -skipMacroValidation` |
+| iPhone app: saved data from released apps keeps loading, every incoming message updates the model, links never dial without a tap, the Dynamic Island's Live Activity starts, updates and ends by its rules | `ios/TetherTests` | `xcodebuild test -project Tether.xcodeproj -scheme Tether -destination 'id=<simulator>' -skipMacroValidation` |
 | iPhone screens: every tab and flow in the Simulator | `ios/TetherUITests` | `xcodebuild test … -scheme TetherUI -destination 'id=<simulator>' -skipMacroValidation` |
 | Phone app: debug hooks stay dry, no Bluetooth link security, link policy, GATT chunking, Share VPN parsing; every screen on the JVM with Robolectric | `android/app/src/test` | `cd android && ./gradlew :app:testDebugUnitTest` |
 | Helper: the mutual login, network commands, frames | `android/helper/src/test` | `./gradlew :helper:testDebugUnitTest` |
@@ -788,6 +804,7 @@ The full lists: [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Add an iPhone screen or flow | A view in `ios/Tether/Views`, accessibility identifiers on what a test must find, demo data in `App/DemoData.swift` behind a launch argument, and a UI test in `ios/TetherUITests` |
 | Change UI text | `ios/Tether/Resources/{en,fa,tr}.lproj/Localizable.strings`; `android/app/src/main/res/values{,-fa,-tr}/strings.xml`; the same for `android/client` |
 | Change call audio or the playout buffer | Both clients: `ios/TetherCore` and `android/client`; their trace tests must give the same numbers |
+| Change the Dynamic Island / Lock Screen Live Activity | The rules in `App/IslandPolicy.swift` and `App/IslandStatus.swift` (both tested in `IslandStatusTests.swift`), what it shows in `Tether/Widgets/PhoneStatus.swift` (both targets), how it looks in `ios/TetherWidgets/`, its words in the app's string tables (the extension uses the same), and a demo argument in `App/DemoData.swift` |
 | Change what the iPhone saves | Keep `ios/TetherTests/Fixtures/snapshot-v1.json` loading; a new format gets a new fixture next to it, never an edit of the old one |
 | Change supported Android or iOS versions | The README badge and requirements, the tables in README, `FAQ.md`, `fa/faq.md`, `devices/android-versions.md`, `INSTALL.md` |
 | Add a dependency | The module's `build.gradle.kts` or `project.yml`; `NOTICE` when it ships in an app; Dependabot's `ignore` list in `.github/dependabot.yml` when its major version needs a migration |

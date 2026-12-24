@@ -24,6 +24,38 @@ final class LinkUITests: TetherUITestCase {
         scrollTo(element("link.unpair"))
     }
 
+    /// Link › Dynamic Island: the Live Activity of the Android phone's signal and battery is on by default and the
+    /// switch turns it off and on.
+    func testDynamicIslandSwitch() {
+        launch()
+        openTab("Link")
+        let toggle = scrollTo(app.switches["link.island"])
+        XCTAssertEqual(toggle.value as? String, "1", "the Dynamic Island is not on by default")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "0", "a tap did not switch it off")
+        XCTAssertTrue(scrollTo(text("The signal of each SIM and the battery of the Android phone, in the Dynamic Island and on the Lock Screen. Touch and hold it for the details. iOS keeps it in the island for up to 8 hours; it comes back whenever you open the app.")).exists)
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1", "a second tap did not switch it on again")
+        XCTAssertFalse(text("Live Activities are turned off for this app in Settings.").exists, "a note shows although nothing is wrong")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Dynamic Island switch - English"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    /// The same switch in Persian, right to left.
+    func testDynamicIslandSwitchInPersian() {
+        launch(persian: true)
+        openTab("اتصال")
+        let toggle = scrollTo(app.switches["link.island"])
+        XCTAssertEqual(toggle.label, "نمایش در جزیرهٔ داینامیک")
+        XCTAssertEqual(toggle.value as? String, "1")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Dynamic Island switch - Persian"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testDataSimAndNetworkPickers() {
         launch()
         openTab("Link")

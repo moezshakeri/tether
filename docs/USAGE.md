@@ -147,11 +147,29 @@ conversations you do not want notified. There are two build variants:
 | Communication Notifications | Signed with a paid Apple developer account | The sender's picture, as in Messages |
 | Plain | Free Apple account (`tools/reinstall-ios.sh` falls back to it automatically) | The app icon |
 
+## Dynamic Island and Lock Screen
+
+With the Android phone linked, its signal and battery show in the Dynamic Island: an antenna per SIM on the left,
+coloured by its signal, and the battery percentage on the right (green while charging, red when nearly empty). Touch
+and hold it for each SIM's bars, name and network, the phone's name and the link state. The same is a card on the
+Lock Screen. A tap opens the Link tab.
+
+- On by default; the switch is **Link › Dynamic Island** (iPads and iPhones without an island show it on the Lock
+  Screen only).
+- iOS keeps a Live Activity in the island for up to 8 hours, then only on the Lock Screen. It comes back into the
+  island whenever you open the app.
+- While the link is down the last figures stay, dimmed, with "Searching…"; dimmed with the time of the last update
+  means the app has not run for half an hour (swiped away, or the Android phone out of reach).
+- When another app's Live Activity takes the island, Tether's shrinks to a dot with a battery ring.
+- Live Activities can be turned off for the app in Settings › Cellular; the Link tab says so then.
+
 ## Keep the app running
 
 Leave Tether in the background; do not swipe it away in the app switcher. iOS does not start a swiped-away app
 for Bluetooth, so calls and texts stop reaching the iPhone until you open it again (it links within a few seconds
-then). Calls still ring on the Android phone meanwhile. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#after-closing-the-app).
+then). Calls still ring on the Android phone meanwhile. In the background, with the screen locked, calls ring
+through the iPhone's own call screen and texts appear as notifications, and the Dynamic Island keeps showing the
+Android phone's signal and battery. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#after-closing-the-app).
 
 ## Both phones in your hand
 

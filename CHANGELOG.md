@@ -4,6 +4,11 @@
 
 ### iPhone
 
+- **Dynamic Island and Lock Screen**: the Android phone's signal and battery as a Live Activity (iOS 16.2 or later).
+  Compact in the island: an antenna per SIM on the left, coloured by its signal, and the battery percentage on the
+  right. Touch and hold: each SIM's bars, name and network, the phone's name and the link state. On the Lock Screen
+  the same as a card. A tap opens the Link tab. On by default (Link › Dynamic Island); iOS keeps an activity in the
+  island for up to 8 hours, and it comes back whenever the app is opened.
 - **Background**: the app no longer declares the `voip` background mode. Since iOS 13 that mode belongs to calls woken
   by PushKit, which Tether does not use, and an app that declares it without PushKit can be ended by iOS in the
   background instead of waiting suspended for Bluetooth, so calls and texts arrived only while the app was open.

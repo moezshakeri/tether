@@ -174,7 +174,7 @@ struct StatusStrip: View {
             if let s = model.status, model.linkState.isConnected || AppModel.demoMode {
                 ForEach(s.sims) { sim in SimStatus(sim: sim, showName: s.sims.count > 1) }
                 HStack(spacing: 2) {
-                    Image(systemName: s.charging ? "battery.100.bolt" : batteryIcon(s.battery))
+                    Image(systemName: s.charging ? "battery.100.bolt" : PhoneStatus.batterySymbol(s.battery))
                     Text("\(s.battery)%").font(.caption2.monospacedDigit())
                 }
                 .foregroundStyle(s.battery <= 15 && !s.charging ? .red : .secondary)
@@ -209,16 +209,6 @@ struct StatusStrip: View {
         case .unauthorized: "Bluetooth not allowed"
         case .unpaired: "Not paired"
         case .searching: model.isPaired ? "Searching…" : "Not paired"
-        }
-    }
-
-    private func batteryIcon(_ p: Int) -> String {
-        switch p {
-        case ..<13: "battery.0"
-        case ..<38: "battery.25"
-        case ..<63: "battery.50"
-        case ..<88: "battery.75"
-        default: "battery.100"
         }
     }
 }

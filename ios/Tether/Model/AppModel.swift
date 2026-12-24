@@ -1,5 +1,6 @@
 import Foundation
 import Perception
+import SwiftUI
 import TetherCore
 import UIKit
 
@@ -139,6 +140,16 @@ final class AppModel {
     /// The scene is in the foreground (an open thread in a backgrounded app must still notify). iOS also starts the app
     /// in the background, for a Bluetooth event: then it is false from the first moment, as no alert could show.
     var appActive = UIApplication.shared.applicationState != .background { didSet { if appActive != oldValue { AppEvents.shared.add(appActive ? "app active" : "app inactive") }; if appActive && !oldValue { link.appBecameActive() } } }
+    /// The Android phone's status as a Live Activity in the Dynamic Island and on the Lock Screen (App/IslandStatus.swift).
+    /// Made on first use: it takes the model itself.
+    @PerceptionIgnored lazy var island: IslandStatus = IslandStatus(model: self, center: Self.islandCenter())
+    /// Link › Dynamic Island: the switch (kept; on by default).
+    var islandEnabled = IslandStatus.enabled
+    /// What the Link tab says of the Live Activity right now.
+    var islandState: IslandShowing = .off
+    /// When the last `status` message came from the Android phone in this run (the Dynamic Island says when its figures
+    /// were last confirmed).
+    @PerceptionIgnored private(set) var lastStatusAt: Date?
     #if DEBUG
     /// Calls the -TetherAutoHangup debug option already scheduled to end.
     @PerceptionIgnored var autoHangupArmed = Set<String>()
@@ -171,6 +182,19 @@ final class AppModel {
         applyDebugLaunchOptions()
         debugAudioTest()
         #endif
+    }
+
+    /// Demo mode and the unit tests never start a real Live Activity (the Simulator's Dynamic Island and Lock Screen
+    /// stay as they are), except with `-TetherDemoIsland` in demo mode: a real one with the demo figures, to look at
+    /// the widget extension in the Simulator. nil: ActivityKit.
+    private static func islandCenter() -> (any IslandActivityCenter)? {
+        #if DEBUG
+        if demoMode {
+            if ProcessInfo.processInfo.arguments.contains("-TetherDemoIsland"), !runningTests, #available(iOS 16.2, *) { return ActivityKitCenter() }
+            return PretendCenter()
+        }
+        #endif
+        return runningTests ? PretendCenter() : nil
     }
 
     #if DEBUG
@@ -439,6 +463,7 @@ final class AppModel {
         net = nil; netPending = nil; ussdResult = nil; ussdPending = false; finding = false; phoneToolError = nil
         ussdLines = []; ussdSessionOpen = false; showUssd = false
         lastError = nil; selftest = nil; syncing = false; openThread = nil
+        lastStatusAt = nil; islandEnabled = true; islandState = .off
         importTimeout?.cancel(); contactImport = nil
         extensions.linkDown(); extensionPort.isUp = false; extensionLine = nil
         rebuildIndex()
@@ -796,6 +821,34 @@ final class AppModel {
             pendingSms = [:]
             syncing = false
         }
+        islandSync()
+    }
+
+    /// Brings the Dynamic Island's figures in line with the link and the Android phone's status. (Not while the unit
+    /// tests drive the model: they have their own `IslandStatus` on it, in IslandStatusTests.)
+    func islandSync(force: Bool = false) {
+        guard !AppModel.runningTests else { return }
+        island.sync(force: force)
+    }
+
+    /// Link › Dynamic Island: on or off.
+    func setIslandEnabled(_ on: Bool) { island.setEnabled(on) }
+
+    /// The scene's phase (front, background, locked). Coming to the front: the call service is checked, the sync asked
+    /// for, the microphone (once), the call screen of a call that goes on, and the Dynamic Island, which only an app
+    /// in front can start. `first`: the scene's first appearance, when the phase needs no change.
+    func sceneChanged(_ p: ScenePhase, first: Bool = false) {
+        appActive = p == .active
+        guard p == .active else { return }
+        calls.checkCallKit()
+        requestSync()
+        Microphone.askIfNeeded(paired: isPaired, foreground: true)
+        // Coming back to the app during a call opens the call screen, like the Phone app.
+        if let c = callScreen, c.state != "ended", c.state != "ringing" {
+            callScreenDismissed = false
+            showCallScreen = true
+        }
+        islandSync(force: true)
     }
 
     func linkFailed(_ reason: String) {
@@ -810,7 +863,9 @@ final class AppModel {
                 // Kept in memory; saved with the next real change (a full snapshot write per status was wasted).
                 data.lastStatus = try Control.body(StatusBody.self, from: payload)
                 hasLiveStatus = true
+                lastStatusAt = Date()
                 extensions.peerCaps(data.lastStatus?.caps)   // absent (older Android builds): no extensions
+                islandSync()
             case MsgType.smsBatch:
                 let b = try Control.body(SmsBatch.self, from: payload)
                 let recent = Int64(Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000)

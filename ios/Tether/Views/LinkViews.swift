@@ -63,6 +63,8 @@ struct LinkView: View {
                     }
                 }
 
+                DynamicIslandSection()
+
                 SigningSection()
 
                 if let s = model.status {
@@ -742,6 +744,46 @@ struct PhoneLinksSection: View {
             Text("Numbers in other apps")
         } footer: {
             Text("Copy contacts puts the Android phone's contacts in a \"Tether\" group in this iPhone's Contacts, kept up to date, so the Phone app, Siri and caller ID show their names; numbers already in your own contacts are left out. Switching it off deletes exactly those copies. Calls made here also appear in the Phone app's Recents; tapping one calls back through the Android phone. To call numbers you tap in other apps, choose this app in Settings › Apps › Default Apps › Calling (needs a paid Apple developer account), or use the \"Call with\" shortcut in the Shortcuts app.")
+        }
+    }
+}
+
+/// Link › Dynamic Island: the Live Activity of the Android phone's signal and battery (App/IslandStatus.swift). On by
+/// default; iPads and iPhones without a Dynamic Island show it on the Lock Screen only.
+struct DynamicIslandSection: View {
+    @Environment(\.appModel) private var model
+
+    private static let pad = UIDevice.current.userInterfaceIdiom == .pad
+
+    var body: some View { WithPerceptionTracking { bodyContent } }
+
+    @ViewBuilder private var bodyContent: some View {
+        Section {
+            Toggle(isOn: Binding(get: { model.islandEnabled }, set: { model.setIslandEnabled($0) })) {
+                Label(IslandPolicy.switchTitle(isPad: Self.pad), systemImage: "antenna.radiowaves.left.and.right")
+            }
+            .accessibilityIdentifier("link.island")
+            if let note = note {
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+                if model.islandState == .offInSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Link("Open Settings", destination: url).font(.footnote)
+                }
+            }
+        } header: {
+            Text(Self.pad ? "Lock Screen" : "Dynamic Island")
+        } footer: {
+            Text("The signal of each SIM and the battery of the Android phone, in the Dynamic Island and on the Lock Screen. Touch and hold it for the details. iOS keeps it in the island for up to 8 hours; it comes back whenever you open the app.")
+        }
+    }
+
+    /// Why nothing shows although the switch is on.
+    private var note: LocalizedStringKey? {
+        switch model.islandState {
+        case .offInSettings: "Live Activities are turned off for this app in Settings."
+        case .unsupported: "This iPhone cannot show Live Activities."
+        case .busy: "iOS is showing too many Live Activities right now. This one starts again later."
+        case .failed: "iOS did not start the Live Activity. It is tried again when you open the app."
+        default: nil
         }
     }
 }

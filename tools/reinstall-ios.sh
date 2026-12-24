@@ -69,9 +69,11 @@ done
 log "device reachable"
 
 # 2. Renew this app's signing profile before it runs out: with its local copy gone, Xcode fetches a fresh one.
-#    Only profiles for this bundle id are touched.
+#    Only profiles for this app's bundle id and its widget extension's ("<bundle id>.widgets", the Dynamic Island's
+#    Live Activity; registered with the Apple account on the first signed build) are touched.
 BUNDLE=$(cd "$ROOT/ios" && xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Debug -showBuildSettings 2>/dev/null \
   | awk -F' = ' '/ PRODUCT_BUNDLE_IDENTIFIER = / { print $2; exit }')
+owns_profile() { [[ -n "$BUNDLE" && ( "$appid" == *".$BUNDLE" || "$appid" == *".$BUNDLE".* ) ]]; }
 left=-999
 [[ -f "$APP/embedded.mobileprovision" ]] && left=$(days_left "$APP/embedded.mobileprovision")
 # No previous build (its folder was cleaned up): judge by this app's newest saved profile instead of renewing,
@@ -79,7 +81,7 @@ left=-999
 if [[ ! -f "$APP/embedded.mobileprovision" ]]; then
   for p in "$PROFILES"/*.mobileprovision(N); do
     appid=$(security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null)
-    [[ -n "$BUNDLE" && "$appid" == *".$BUNDLE" ]] || continue
+    owns_profile || continue
     d=$(days_left "$p"); (( d > left )) && left=$d
   done
 fi
@@ -89,14 +91,15 @@ if (( force || left < RENEW_WHEN_DAYS_LEFT )); then
   mkdir -p "$PROFILES/old"
   for p in "$PROFILES"/*.mobileprovision(N); do
     appid=$(security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null)
-    [[ -n "$BUNDLE" && "$appid" == *".$BUNDLE" ]] && { mv "$p" "$PROFILES/old/"; moved+=("${p:t}"); }
+    owns_profile && { mv "$p" "$PROFILES/old/"; moved+=("${p:t}"); }
   done
   rm -rf "$APP"
   log "requesting a fresh profile (${#moved} old one(s) set aside)"
 fi
 restore_profiles() { for p in $moved; do [[ -f "$PROFILES/old/$p" ]] && mv "$PROFILES/old/$p" "$PROFILES/"; done; }
 
-# 3. Build and sign. First with the paid-team entitlements in Tether.entitlements (Communication Notifications:
+# 3. Build and sign. The widget extension is embedded and signed with the same account. First with the paid-team
+#    entitlements in Tether.entitlements (Communication Notifications:
 #    sender's picture in message notifications; Default Calling App: tel: links open this app); a free Apple account
 #    can have neither, so the build is repeated without them.
 build() {   # $1 = comm | plain

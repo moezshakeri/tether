@@ -76,8 +76,15 @@ final class Router {
             else { AppModel.shared.lastError = String(localized: "That pairing code is incomplete. Show a new code on the Android phone and scan it again.") }
             return
         }
+        // A tap on the Dynamic Island or its Lock Screen card: the Link tab, and nothing else.
+        if Self.isLinkTabLink(url) { tab = .link; return }
         guard let n = DialLink.number(from: url) else { return }
         ask(n)
+    }
+
+    /// `tether://link`, the address of the Dynamic Island's Live Activity and its Lock Screen card. It carries no number.
+    nonisolated static func isLinkTabLink(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == DialLink.scheme && url.host?.lowercased() == "link"
     }
 
     /// A tap in the Phone app's Recents, Siri or the Contacts app: an INStartCallIntent. The owner chose to call
@@ -139,19 +146,9 @@ struct TetherApp: App {
             .onOpenURL { Router.shared.open(url: $0) }
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
-            .onChangeCompat(of: phase) { p in
-                AppModel.shared.appActive = p == .active
-                if p == .active {
-                    let m = AppModel.shared
-                    m.calls.checkCallKit()
-                    m.requestSync()
-                    Microphone.askIfNeeded(paired: m.isPaired, foreground: true)
-                    // Coming back to the app during a call opens the call screen, like the Phone app.
-                    if let c = m.callScreen, c.state != "ended", c.state != "ringing" {
-                        m.callScreenDismissed = false
-                        m.showCallScreen = true
-                    }
-                }
-            }
+            .onChangeCompat(of: phase) { p in AppModel.shared.sceneChanged(p) }
+            // The first appearance too: a scene that starts active reports no change, and the Dynamic Island's Live
+            // Activity is started from an app in front.
+            .onAppear { AppModel.shared.sceneChanged(phase, first: true) }
     }
 }

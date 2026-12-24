@@ -388,3 +388,17 @@
 /* Link › Messages › SIM for texts */
 "SIM for texts" = "سیم‌کارت پیامک‌ها";
 "A new message starts on this SIM. A conversation starts on the SIM its other side last wrote to, so a reply goes out on the SIM the text came in on, or on the SIM you chose in that conversation. Phone's default: the Android phone's default for texts." = "پیام جدید با این سیم‌کارت شروع می‌شود. هر گفتگو با همان سیم‌کارتی شروع می‌شود که طرف مقابل آخرین بار به آن پیام داده است؛ یعنی پاسخ با همان سیم‌کارتی می‌رود که پیام با آن رسیده، یا با سیم‌کارتی که خودتان در همان گفتگو انتخاب کرده‌اید. «پیش‌فرض گوشی» یعنی سیم‌کارت پیش‌فرض پیامک در گوشی اندروید.";
+
+/* Link › Dynamic Island, and the Live Activity itself (the widget extension shows the same words) */
+"Dynamic Island" = "جزیرهٔ داینامیک";
+"Lock Screen" = "صفحهٔ قفل";
+"Show in the Dynamic Island" = "نمایش در جزیرهٔ داینامیک";
+"Show on the Lock Screen" = "نمایش در صفحهٔ قفل";
+"The signal of each SIM and the battery of the Android phone, in the Dynamic Island and on the Lock Screen. Touch and hold it for the details. iOS keeps it in the island for up to 8 hours; it comes back whenever you open the app." = "آنتن هر سیم‌کارت و باتری گوشی اندروید، در جزیرهٔ داینامیک و روی صفحهٔ قفل. برای دیدن جزئیات آن را نگه دارید. iOS آن را حداکثر ۸ ساعت در جزیره نگه می‌دارد و هر بار برنامه را باز کنید برمی‌گردد.";
+"Live Activities are turned off for this app in Settings." = "Live Activities برای این برنامه در تنظیمات خاموش است.";
+"This iPhone cannot show Live Activities." = "این آیفون Live Activities را نشان نمی‌دهد.";
+"iOS is showing too many Live Activities right now. This one starts again later." = "iOS الان Live Activities زیادی نشان می‌دهد. این یکی بعداً دوباره شروع می‌شود.";
+"iOS did not start the Live Activity. It is tried again when you open the app." = "iOS این Live Activity را شروع نکرد. با باز کردن برنامه دوباره تلاش می‌شود.";
+"Updated %@" = "به‌روز در %@";
+"Battery %lld percent" = "باتری %lld درصد";
+"Battery %lld percent, charging" = "باتری %lld درصد، در حال شارژ";

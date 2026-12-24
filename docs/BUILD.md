@@ -91,6 +91,7 @@ General › VPN & Device Management › your Apple account › Trust. iOS 16 and
 | Signature valid for | 7 days: run `tools/reinstall-ios.sh` again before it ends (data and pairing are kept) | 1 year |
 | Sender pictures in message notifications (Communication Notifications entitlement) | Not allowed: the script builds without it automatically | Yes |
 | Default calling app on iOS 18.2+ (`com.apple.developer.calling-app`, same build variant) | Not allowed: built without it | Yes |
+| Dynamic Island / Lock Screen Live Activity (the widget extension `TetherWidgets`, embedded in the app) | Yes: it needs no entitlement. The first signed build registers a second application id, `<bundle id>.widgets`, with the account, and `tools/reinstall-ios.sh` renews both profiles | Yes |
 | Everything else | Same | Same |
 
 The Link tab shows how many days the current signature has left.

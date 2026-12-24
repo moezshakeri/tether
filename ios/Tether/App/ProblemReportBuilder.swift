@@ -100,9 +100,9 @@ final class AppEvents: @unchecked Sendable {
     // MARK: Setup
 
     static func setup(model: AppModel, notifications: UNNotificationSettings) -> [String] {
-        let modes = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]) ?? []
         // bluetooth-central wakes the app for the Android phone (state restoration, pending connect, the wake
         // notification); audio keeps a call going from the background. No "voip": that mode is for PushKit.
+        let modes = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]) ?? []
         let needed = ["bluetooth-central", "audio"]
         let missing = needed.filter { !modes.contains($0) }
         return [
@@ -113,6 +113,7 @@ final class AppEvents: @unchecked Sendable {
             "camera: \(cameraAuthorization())",
             "background modes: \(missing.isEmpty ? "ok (\(modes.sorted().joined(separator: ", ")))" : "missing \(missing.joined(separator: ", "))")",
             "background app refresh: \(refresh(UIApplication.shared.backgroundRefreshStatus))",
+            "live activities: \(IslandStatus.systemAllowed)",
         ]
     }
 

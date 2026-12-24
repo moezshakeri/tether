@@ -12,6 +12,8 @@ extension AppModel {
         guard args.contains("-TetherDemo") || args.contains("-TetherDemoCall") else { return }
         // -TetherDemoNoAnimations (the UI tests): screens and sheets change at once, so no step waits for an animation.
         if args.contains("-TetherDemoNoAnimations") { UIView.setAnimationsEnabled(false) }
+        // Each launch starts with the Dynamic Island switch on, whatever an earlier run left.
+        islandEnabled = true
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let people = [("Sara Ahmadi", "+15550101"), ("Daniel Brooks", "+15550102"), ("Nima", "+15550103"), ("Bank", "7000")]
         var sms: [Sms] = []
@@ -84,7 +86,7 @@ extension AppModel {
                                       wifi: true, adbWifi: true,
                                       tools: .init(ussd: true, find: true, ringer: true), ringer: "vibrate", dnd: false),
                    lists: BlockLists(blocked: ["7000", "+15550199"], muted: [3], system: true))
-        // -TetherDemoMessages opens the Messages tab, -TetherDemoThread the first conversation,
+        // -TetherDemoLink opens the Link tab, -TetherDemoMessages the Messages tab, -TetherDemoThread the first conversation,
         // -TetherDemoNotify posts a sample SMS notification.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {   // after the root view has picked its first tab
             if args.contains("-TetherDemoLongThread") { Router.shared.open(thread: 7) }
@@ -95,6 +97,8 @@ extension AppModel {
             else if args.contains("-TetherDemoKeypad") { Router.shared.tab = .keypad }
             else if args.contains("-TetherDemoRecents") { Router.shared.tab = .recents }
             else if args.contains("-TetherDemoPair") || args.contains("-TetherDemoPairManual") || args.contains("-TetherDemoPhoneTools") || args.contains("-TetherDemoReport") || args.contains("-TetherDemoCallSim") || args.contains("-TetherDemoTextSim") { Router.shared.tab = .link }
+            // -TetherDemoLink: the Link tab (its switches, the Dynamic Island section).
+            else if args.contains("-TetherDemoLink") { Router.shared.tab = .link }
             // -TetherDemoAskSim: the "Ask every time" SIM question for a call to Sara (screenshots).
             else if args.contains("-TetherDemoAskSim") { Router.shared.tab = .contacts; Router.shared.simRequest = Router.DialRequest(number: "+15550101") }
         }

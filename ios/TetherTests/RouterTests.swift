@@ -67,6 +67,17 @@ final class RouterTests: XCTestCase {
         XCTAssertEqual(r.tab, .messages)
     }
 
+    /// A tap on the Dynamic Island or its Lock Screen card (`tether://link`) opens the Link tab, and does nothing else.
+    func testIslandLinkOpensTheLinkTabOnly() {
+        r.open(url: URL(string: "tether://link")!)
+        XCTAssertEqual(r.tab, .link)
+        XCTAssertNil(r.dialRequest)
+        XCTAssertNil(r.pairRequest)
+        XCTAssertNil(AppModel.shared.callScreen)
+        XCTAssertFalse(Router.isLinkTabLink(URL(string: "https://example.com/link")!))
+        XCTAssertFalse(Router.isLinkTabLink(URL(string: "tether://dial?number=%2B10000000002")!), "a call link is not it")
+    }
+
     /// INStartCallIntent from Recents / Siri / Contacts: its first contact's handle is the number.
     func testStartCallIntentNumber() {
         let p = INPerson(personHandle: INPersonHandle(value: "+1 000 000 0003", type: .phoneNumber), nameComponents: nil,

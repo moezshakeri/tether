@@ -71,6 +71,10 @@ one with a large contact photo, still has to finish.
   notification before urgent traffic (ringing, new text) wakes the suspended app. The `audio` mode keeps a call's
   sound going from the background. There is no `voip` mode: since iOS 13 it belongs to calls woken by PushKit, and an
   app that declares it without PushKit can be ended by iOS in the background instead of waiting suspended.
+- iPhone, Dynamic Island: the Android phone's signal and battery are a Live Activity (ActivityKit) that the widget
+  extension draws, in the island and on the Lock Screen. The app starts it from the foreground and updates it on
+  every status and link change, when it comes to the front, and from a heartbeat that runs whenever iOS wakes it in
+  the background; a fresh activity replaces one before iOS drops it after eight hours (`App/IslandPolicy.swift`).
 
 ## Debugging hooks
 

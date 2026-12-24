@@ -53,13 +53,15 @@ touch Bluetooth at all and is faster.
 - **Stopped by iOS** in the background (low memory): iOS starts it again when the Android phone brings a Bluetooth
   link up, which it tries every 5 s for a minute after the link was lost, then every 30 s. Usually seconds, but
   not guaranteed: open the app if calls stop arriving.
-- **In the background**: the session stays up; nothing to do.
+- **In the background**: the session stays up; nothing to do. The Dynamic Island keeps showing the Android phone's
+  signal and battery, which is also the quickest check that the app is alive in the background: dimmed with the time
+  of the last update means iOS has not run it for half an hour.
 - **Calls and texts only arrive while the app is open**: the app was swiped away, or iOS ended it in the background
   and the Android phone has not brought the link up since. Open the app once (it links within seconds), then leave it
-  in the background; make sure no battery saver on the Android phone stops Tether there. **Link › Link log** (lines
-  such as "restored peripheral" and "session up") shows when iOS last ran the app in the background. Builds up to
-  1.3.8 declared the `voip` background mode, which is meant for PushKit and could make iOS end the app in the
-  background; later builds do not.
+  in the background; make sure no battery saver on the Android phone stops Tether there. The Dynamic Island's figures
+  and **Link › Link log** (lines such as "restored peripheral" and "session up") show when iOS last ran the app in the
+  background. Builds up to 1.3.8 declared the `voip` background mode, which is meant for PushKit and could make iOS
+  end the app in the background; later builds do not.
 
 ## No call audio
 

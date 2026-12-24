@@ -357,3 +357,17 @@
 /* Link › Messages › SIM for texts */
 "SIM for texts" = "Mesajlar için SIM";
 "A new message starts on this SIM. A conversation starts on the SIM its other side last wrote to, so a reply goes out on the SIM the text came in on, or on the SIM you chose in that conversation. Phone's default: the Android phone's default for texts." = "Yeni mesaj bu SIM ile başlar. Bir sohbet, karşı tarafın en son yazdığı SIM ile başlar; yani yanıt, mesajın geldiği SIM'den ya da o sohbette sizin seçtiğiniz SIM'den gider. Telefonun varsayılanı: Android telefonun mesajlar için varsayılan SIM'i.";
+
+/* Link › Dynamic Island, and the Live Activity itself (the widget extension shows the same words) */
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Kilit Ekranı";
+"Show in the Dynamic Island" = "Dynamic Island'da Göster";
+"Show on the Lock Screen" = "Kilit Ekranında Göster";
+"The signal of each SIM and the battery of the Android phone, in the Dynamic Island and on the Lock Screen. Touch and hold it for the details. iOS keeps it in the island for up to 8 hours; it comes back whenever you open the app." = "Android telefonun pili ve her SIM'in sinyali, Dynamic Island'da ve Kilit Ekranı'nda. Ayrıntılar için basılı tutun. iOS onu Dynamic Island'da en fazla 8 saat tutar; uygulamayı her açtığınızda geri gelir.";
+"Live Activities are turned off for this app in Settings." = "Bu uygulama için Canlı Etkinlikler Ayarlar'da kapalı.";
+"This iPhone cannot show Live Activities." = "Bu iPhone Canlı Etkinlikleri gösteremiyor.";
+"iOS is showing too many Live Activities right now. This one starts again later." = "iOS şu anda çok fazla Canlı Etkinlik gösteriyor. Bu birazdan yeniden başlıyor.";
+"iOS did not start the Live Activity. It is tried again when you open the app." = "iOS Canlı Etkinliği başlatamadı. Uygulamayı açtığınızda yeniden denenir.";
+"Updated %@" = "%@ güncellendi";
+"Battery %lld percent" = "Pil yüzde %lld";
+"Battery %lld percent, charging" = "Pil yüzde %lld, şarj oluyor";

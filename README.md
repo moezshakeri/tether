@@ -88,6 +88,9 @@ other clients and tools on the same link.
   missed-call badge. Previously synced texts, recents and contacts stay visible if the SIM phone temporarily
   cannot read them.
 - **Notifications** for texts and missed calls, with quick reply.
+- **Dynamic Island and Lock Screen** (iOS 16.2+): the Android phone's signal, an antenna per SIM, and its battery
+  percentage in the Dynamic Island, touch and hold for each SIM's network, and the same as a card on the Lock Screen
+  ([USAGE](docs/USAGE.md#dynamic-island-and-lock-screen)). It keeps showing while the app is in the background.
 - **Link tab**: battery and signal of each SIM, and remote switches for mobile data, the data SIM, Wi-Fi hotspot,
   Bluetooth tethering, airplane mode, network mode, and "Share VPN" (use the Android phone's VPN from the iPhone).
 - **Phone tools**: carrier codes such as a balance check (USSD) on either SIM, "Find phone" (the Android phone rings
@@ -256,6 +259,8 @@ Bluetooth's own pairing is not used or trusted. Nothing leaves the two devices. 
   (protocol §5.1); that combination is untested on devices.
 - Bluetooth range: the phones need to stay within a few metres.
 - MMS, RCS, group messages, video calls and visual voicemail are not supported.
+- A Live Activity stays in the Dynamic Island for up to 8 hours (an iOS limit), then on the Lock Screen only; opening
+  the app brings it back.
 - iOS apps signed with a free Apple account expire after 7 days: refresh them in SideStore / AltStore / Sideloadly,
   or rebuild with `tools/reinstall-ios.sh`.
 - Texts cannot appear in the iPhone's Messages app (iOS allows no app to do that); calls can optionally appear in the
