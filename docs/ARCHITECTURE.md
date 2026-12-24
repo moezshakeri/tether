@@ -67,8 +67,10 @@ one with a large contact photo, still has to finish.
 
 - Android: a foreground service with a connected-device type keeps advertising and the link alive; the phone ignores
   battery optimisation for Tether.
-- iOS: CoreBluetooth background mode with state restoration and a pending connect; a GATT "wake" notification
-  before urgent traffic (ringing, new text) wakes the suspended app.
+- iOS: CoreBluetooth background mode (`bluetooth-central`) with state restoration and a pending connect; a GATT "wake"
+  notification before urgent traffic (ringing, new text) wakes the suspended app. The `audio` mode keeps a call's
+  sound going from the background. There is no `voip` mode: since iOS 13 it belongs to calls woken by PushKit, and an
+  app that declares it without PushKit can be ended by iOS in the background instead of waiting suspended.
 
 ## Debugging hooks
 

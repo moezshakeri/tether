@@ -101,7 +101,9 @@ final class AppEvents: @unchecked Sendable {
 
     static func setup(model: AppModel, notifications: UNNotificationSettings) -> [String] {
         let modes = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]) ?? []
-        let needed = ["bluetooth-central", "audio", "voip"]
+        // bluetooth-central wakes the app for the Android phone (state restoration, pending connect, the wake
+        // notification); audio keeps a call going from the background. No "voip": that mode is for PushKit.
+        let needed = ["bluetooth-central", "audio"]
         let missing = needed.filter { !modes.contains($0) }
         return [
             "paired: \(model.isPaired ? "yes" : "no")",

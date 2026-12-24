@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### iPhone
+
+- **Background**: the app no longer declares the `voip` background mode. Since iOS 13 that mode belongs to calls woken
+  by PushKit, which Tether does not use, and an app that declares it without PushKit can be ended by iOS in the
+  background instead of waiting suspended for Bluetooth, so calls and texts arrived only while the app was open.
+  Calls still ring through CallKit, from the lock screen too. When iOS starts the app in the background for a
+  Bluetooth event, the app now knows it is not in front (the microphone question waits for the foreground).
+
 ## 1.3.8 — 2026-12-09
 
 ### iPhone

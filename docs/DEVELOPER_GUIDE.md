@@ -183,8 +183,10 @@ connected client, so the others follow live. The iPhone keeps a snapshot for ins
 
 - **Android**: a foreground service with a `connectedDevice` type keeps advertising and the link alive; setup asks
   for unrestricted battery use.
-- **iOS**: the `bluetooth-central`, `audio` and `voip` background modes, CoreBluetooth state restoration, a pending
-  connect, and the wake notification before urgent traffic. A user should leave the app in the background: iOS does
+- **iOS**: the `bluetooth-central` and `audio` background modes, CoreBluetooth state restoration, a pending
+  connect, and the wake notification before urgent traffic. There is no `voip` mode on purpose: it belongs to calls
+  woken by PushKit (which Tether does not use), and an app that declares it without PushKit can be ended by iOS in
+  the background instead of waiting suspended for Bluetooth. A user should leave the app in the background: iOS does
   not restart an app that was swiped away for Bluetooth.
 
 ### The protocol in brief
