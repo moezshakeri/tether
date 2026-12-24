@@ -443,7 +443,7 @@ Jekyll site. `.github/` holds `workflows/` (`ci.yml`, `release.yml`, `docs.yml`)
 | XcodeGen | 2.40 or later | Generating `ios/Tether.xcodeproj` | `brew install xcodegen` |
 | JDK | 17 | Everything Gradle | `brew install openjdk@17`, or Android Studio's bundled JDK |
 | Android SDK | platform 36, build-tools, platform-tools | The Android apps, adb | Android Studio, or `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"` |
-| Python 3 | any recent | The `tools/check-*.py` and the other Python tools (standard library only) | macOS and Linux bring it |
+| Python | 3.10 or later | The `tools/check-*.py` and the other Python tools (standard library only, but `check-coverage.py` uses 3.10 syntax) | macOS itself brings only 3.9: install a current release from python.org, or Homebrew |
 | zsh | any | `test-all.sh`, `reinstall-ios.sh`, `release.sh`, `check-private.sh`, `device-test.sh` | macOS brings it; Linux: install the `zsh` package |
 | An iOS Simulator runtime | any | The iPhone unit and UI tests | Xcode › Settings › Components |
 | Docker | optional | The Swift tests on Linux | `docker run --rm -v "$PWD":/src -w /src swift:6.0 swift test --scratch-path /tmp/build` |
